@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the Number Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .game-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .level-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .level-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+        
+        .level-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .level-btn.active {
+            background-color: #2ecc71;
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.4);
+        }
+        
+        .game-area {
+            display: none;
+        }
+        
+        .range-info {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .input-area {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        #guessInput {
+            padding: 12px 15px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            width: 180px;
+            text-align: center;
+        }
+        
+        #submitGuess {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: #e74c3c;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #submitGuess:hover {
+            background-color: #c0392b;
+        }
+        
+        .attempts {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #7f8c8d;
+        }
+        
+        .result {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 40px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .win {
+            color: #27ae60;
+            background-color: rgba(39, 174, 96, 0.1);
+        }
+        
+        .lose {
+            color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        .previous-guesses {
+            margin: 20px 0;
+            min-height: 30px;
+            color: #7f8c8d;
+        }
+        
+        .hint-area {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hint-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #9b59b6;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+        
+        .hint-btn:hover {
+            background-color: #8e44ad;
+        }
+        
+        .new-game-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2ecc71;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        .new-game-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 500px) {
+            .game-container {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            #guessInput {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Guess the Number</h1>
+        <p class="subtitle">Can you guess the secret number?</p>
+        
+        <div class="game-section">
+            <h2>Select Difficulty Level</h2>
+            <div class="level-buttons">
+                <button class="level-btn" data-level="easy">Easy (1-50)</button>
+                <button class="level-btn" data-level="medium">Medium (1-100)</button>
+                <button class="level-btn" data-level="hard">Hard (1-200)</button>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="range-info" id="rangeInfo"></div>
+            
+            <div class="input-area">
+                <input type="number" id="guessInput" placeholder="Enter your guess">
+                <button id="submitGuess">Submit Guess</button>
+            </div>
+            
+            <div class="attempts" id="attemptsInfo"></div>
+            
+            <div class="result" id="result"></div>
+            
+            <div class="previous-guesses" id="previousGuesses"></div>
+            
+            <div class="hint-area" id="hintArea">
+                <p>Need help? Click the hint button below!</p>
+            </div>
+            
+            <div>
+                <button class="hint-btn" id="hintButton">Get Hint</button>
+                <button class="new-game-btn" id="newGameButton">New Game</button>
+            </div>
+            
+            <div class="game-info">
+                <div>Hints used: <span id="hintsUsed">0</span>/<span id="maxHints">0</span></div>
+                <div>Attempts: <span id="attemptsCount">0</span>/<span id="maxAttempts">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let secretNumber;
+        let attempts;
+        let maxAttempts;
+        let minRange;
+        let maxRange;
+        let gameActive = false;
+        let previousGuesses = [];
+        let hintsUsed = 0;
+        let maxHints;
+
+        // DOM elements
+        const levelButtons = document.querySelectorAll('.level-btn');
+        const gameArea = document.getElementById('gameArea');
+        const rangeInfo = document.getElementById('rangeInfo');
+        const guessInput = document.getElementById('guessInput');
+        const submitGuess = document.getElementById('submitGuess');
+        const attemptsInfo = document.getElementById('attemptsInfo');
+        const result = document.getElementById('result');
+        const previousGuessesElement = document.getElementById('previousGuesses');
+        const hintArea = document.getElementById('hintArea');
+        const hintButton = document.getElementById('hintButton');
+        const newGameButton = document.getElementById('newGameButton');
+        const hintsUsedElement = document.getElementById('hintsUsed');
+        const maxHintsElement = document.getElementById('maxHints');
+        const attemptsCountElement = document.getElementById('attemptsCount');
+        const maxAttemptsElement = document.getElementById('maxAttempts');
+
+        // Level configurations
+        const levels = {
+            easy: { min: 1, max: 50, attempts: 8, hints: 3 },
+            medium: { min: 1, max: 100, attempts: 10, hints: 2 },
+            hard: { min: 1, max: 200, attempts: 12, hints: 1 }
+        };
+
+        // Initialize level buttons
+        levelButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const level = this.getAttribute('data-level');
+                startGame(level);
+                
+                // Update active button
+                levelButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Start a new game
+        function startGame(level) {
+            const config = levels[level];
+            minRange = config.min;
+            maxRange = config.max;
+            maxAttempts = config.attempts;
+            maxHints = config.hints;
+            
+            secretNumber = Math.floor(Math.random() * (maxRange - minRange + 1)) + minRange;
+            attempts = 0;
+            hintsUsed = 0;
+            previousGuesses = [];
+            gameActive = true;
+            
+            // Update UI
+            gameArea.style.display = 'block';
+            rangeInfo.textContent = `I'm thinking of a number between ${minRange} and ${maxRange}`;
+            attemptsInfo.textContent = `You have ${maxAttempts} attempts to guess the number`;
+            result.textContent = '';
+            result.className = 'result';
+            previousGuessesElement.textContent = '';
+            hintArea.innerHTML = '<p>Need help? Click the hint button below!</p>';
+            guessInput.value = '';
+            guessInput.focus();
+            
+            // Update game info
+            hintsUsedElement.textContent = hintsUsed;
+            maxHintsElement.textContent = maxHints;
+            attemptsCountElement.textContent = attempts;
+            maxAttemptsElement.textContent = maxAttempts;
+            
+            // Enable hint button
+            hintButton.disabled = false;
+            hintButton.textContent = 'Get Hint';
+            
+            console.log(`Secret number: ${secretNumber}`); // For testing
+        }
+
+        // Submit guess
+        submitGuess.addEventListener('click', checkGuess);
+        guessInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+
+        function checkGuess() {
+            if (!gameActive) return;
+            
+            const userGuess = parseInt(guessInput.value);
+            
+            // Validate input
+            if (isNaN(userGuess) || userGuess < minRange || userGuess > maxRange) {
+                result.textContent = `Please enter a valid number between ${minRange} and ${maxRange}`;
+                result.className = 'result';
+                return;
+            }
+            
+            attempts++;
+            previousGuesses.push(userGuess);
+            
+            // Update attempts count
+            attemptsCountElement.textContent = attempts;
+            
+            // Update previous guesses
+            previousGuessesElement.textContent = `Previous guesses: ${previousGuesses.join(', ')}`;
+            
+            // Check if guess is correct
+            if (userGuess === secretNumber) {
+                result.textContent = `Congratulations! You guessed the number in ${attempts} attempts!`;
+                result.className = 'result win';
+                gameActive = false;
+                return;
+            }
+            
+            // Provide feedback
+            if (userGuess < secretNumber) {
+                result.textContent = 'Too low! Try a higher number.';
+                result.className = 'result';
+            } else {
+                result.textContent = 'Too high! Try a lower number.';
+                result.className = 'result';
+            }
+            
+            // Check if game over
+            if (attempts >= maxAttempts) {
+                result.textContent = `Game over! The number was ${secretNumber}.`;
+                result.className = 'result lose';
+                gameActive = false;
+            }
+            
+            // Clear input
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        // Hint system
+        hintButton.addEventListener('click', function() {
+            if (!gameActive || hintsUsed >= maxHints) return;
+            
+            hintsUsed++;
+            hintsUsedElement.textContent = hintsUsed;
+            
+            let hintMessage = '';
+            
+            // Different types of hints
+            if (hintsUsed === 1) {
+                // First hint: even or odd
+                hintMessage = `The number is ${secretNumber % 2 === 0 ? 'even' : 'odd'}.`;
+            } else if (hintsUsed === 2) {
+                // Second hint: range
+                const range = maxRange - minRange;
+                const quarter = Math.floor(range / 4);
+                const segment = Math.floor((secretNumber - minRange) / quarter);
+                
+                const lowerBound = minRange + (segment * quarter);
+                const upperBound = minRange + ((segment + 1) * quarter);
+                
+                hintMessage = `The number is between ${lowerBound} and ${upperBound}.`;
+            } else {
+                // Third hint: divisibility
+                const divisors = [2, 3, 5, 10].filter(div => secretNumber % div === 0);
+                if (divisors.length > 0) {
+                    hintMessage = `The number is divisible by ${divisors.join(', ')}.`;
+                } else {
+                    hintMessage = "The number isn't divisible by 2, 3, 5, or 10.";
+                }
+            }
+            
+            hintArea.innerHTML = `<p><strong>Hint:</strong> ${hintMessage}</p>`;
+            
+            if (hintsUsed >= maxHints) {
+                hintButton.disabled = true;
+                hintButton.textContent = 'No hints left';
+            }
+        });
+
+        // New game button
+        newGameButton.addEventListener('click', function() {
+            // Find the active level button and restart with that level
+            const activeLevelButton = document.querySelector('.level-btn.active');
+            if (activeLevelButton) {
+                const level = activeLevelButton.getAttribute('data-level');
+                startGame(level);
+            } else {
+                // Default to medium if no level is selected
+                startGame('medium');
+            }
+        });
+
+        // Initialize with medium level
+        window.onload = function() {
+            levelButtons[1].click(); // Select medium level by default
+        };
+    </script>
+</body>
+</html>
